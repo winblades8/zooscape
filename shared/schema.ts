@@ -19,34 +19,22 @@ export const dailyChecklists = pgTable("daily_checklists", {
   userId: varchar("user_id").notNull().references(() => users.id),
   date: timestamp("date").notNull(),
   
-  // Feeding section
+  // Animal-specific tasks (JSON format for flexibility)
+  animalTasks: jsonb("animal_tasks"), // { "Lion": { "feedEaten": true, ... }, "Tiger": {...}, "Giraffe": {...} }
+  
+  // Legacy individual fields for backward compatibility
   feedEaten: boolean("feed_eaten"),
-  feedDetails: text("feed_details"),
   waterDrunk: boolean("water_drunk"),
-  waterDetails: text("water_details"),
-  
-  // Health monitoring
   stoolPassed: boolean("stool_passed"),
-  stoolDetails: text("stool_details"),
   urinated: boolean("urinated"),
-  urinationDetails: text("urination_details"),
-  
-  // Breeding
   childBorn: boolean("child_born"),
-  birthDetails: text("birth_details"),
   femaleInHeat: boolean("female_in_heat"),
-  heatDetails: text("heat_details"),
-  
-  // Health concerns
   animalDied: boolean("animal_died"),
-  deathDetails: text("death_details"),
   animalSick: boolean("animal_sick"),
-  sicknessDetails: text("sickness_details"),
   strangeBehavior: boolean("strange_behavior"),
-  behaviorDetails: text("behavior_details"),
-  medicationRemarks: text("medication_remarks"),
   
-  // Duty instructions
+  // Remarks and details
+  generalRemarks: text("general_remarks"),
   dutyInstructions: text("duty_instructions"),
   
   // Status and metadata
@@ -61,7 +49,10 @@ export const beatInspections = pgTable("beat_inspections", {
   userId: varchar("user_id").notNull().references(() => users.id),
   date: timestamp("date").notNull(),
   
-  // Inspection questions
+  // Animal-specific inspection tasks (JSON format for flexibility)
+  animalTasks: jsonb("animal_tasks"), // { "Lion": { "checkedList": true, ... }, "Tiger": {...}, "Giraffe": {...} }
+  
+  // Legacy individual fields for backward compatibility
   checkedList: boolean("checked_list"),
   houseCleaned: boolean("house_cleaned"),
   wasteDisposal: boolean("waste_disposal"),
