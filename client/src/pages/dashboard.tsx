@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/layout/header";
 import StatsCards from "@/components/dashboard/stats-cards";
-import ActionCards from "@/components/dashboard/action-cards";
+import DailyTasksChecklist from "@/components/dashboard/daily-tasks-checklist";
+import BeatInspectionTasks from "@/components/dashboard/beat-inspection-tasks";
 import RecentActivity from "@/components/dashboard/recent-activity";
 import AlertsPanel from "@/components/dashboard/alerts-panel";
 
@@ -28,11 +29,11 @@ export default function Dashboard() {
       <main className="px-4 sm:px-6 lg:px-8 py-8">
         <StatsCards stats={stats} />
         
-        <ActionCards 
-          checklistProgress={stats?.checklistProgress || 0}
-          inspectionCompleted={stats?.inspectionCompleted || 0}
-          inspectionRemaining={stats?.inspectionRemaining || 0}
-        />
+        {/* Task Checklists */}
+        <div className="grid gap-6 lg:grid-cols-2 mb-8">
+          <DailyTasksChecklist />
+          <BeatInspectionTasks />
+        </div>
         
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <RecentActivity />
