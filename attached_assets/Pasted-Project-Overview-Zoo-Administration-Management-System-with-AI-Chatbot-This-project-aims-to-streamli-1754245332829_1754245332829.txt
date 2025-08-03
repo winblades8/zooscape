@@ -1,0 +1,54 @@
+Project Overview: Zoo Administration Management System with AI Chatbot
+This project aims to streamline and digitize zoo operations through a structured, three-level administration system, eliminating manual paperwork and improving monitoring and decision-making. A smart AI chatbot is also integrated to enhance visitor experience and promote conservation awareness, supporting both Punjabi and English.
+
+ Project Objectives
+ Administrative Goals:
+Digitize all paperwork to improve efficiency and reduce human error.
+
+Implement real-time data entry and centralized monitoring.
+
+Standardize task reporting with dropdowns, checklists, and toggles.
+
+Improve coordination across caretakers, supervisors, and executives.
+
+Enable informed decisions based on accurate, real-time data.
+
+ AI Chatbot Goals:
+Bilingual Chatbot: Operates in Punjabi and English for greater accessibility.
+
+Visitor Guide:
+
+Shares animal details, zoo navigation, feeding schedules, and show times.
+
+Recommends visit plans based on crowd/time.
+
+Animal Information:
+
+Provides facts about animal species, habitat, food, and conservation status.
+
+Conservation Awareness:
+
+Offers educational content and real-time updates on conservation events and initiatives.
+
+Smart Scheduling:
+
+Assists visitors in planning their visit path and timing for efficient exploration.
+
+Three-Level Administrative Structure
+Level 1: Caretakers / Zookeepers
+Responsible for feeding, cleaning, breeding, and monitoring animal health.
+
+Record activities through a mobile/web portal with structured forms.
+
+Level 2: Supervisory Officials
+Inspect work done by caretakers and ensure hygiene/safety protocols.
+
+Record observations digitally (e.g., disinfection logs, pest control checks).
+
+🔹 Level 3: Executive Members
+Review reports from caretakers and supervisors.
+
+Give feedback, approve requests, and manage resources using dashboards.
+
+
+I want to implement all this except the ai chatbot. The photos are what the options should be for the level 1 checking. Devise a plan for this mainly for level 1 as to how to make this
