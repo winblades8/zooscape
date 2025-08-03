@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { 
@@ -8,6 +8,13 @@ import {
   insertActivitySchema 
 } from "@shared/schema";
 import { z } from "zod";
+
+// Extend Express Request type to include session
+declare module 'express-session' {
+  interface SessionData {
+    userId: string;
+  }
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -22,9 +29,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   app.post("/api/login", async (req, res) => {
     try {
+      console.log("Login request body:", req.body);
       const { username, password } = loginSchema.parse(req.body);
+      console.log("Parsed credentials:", { username, password });
       
       const user = await storage.getUserByUsername(username);
+      console.log("Found user:", user ? { id: user.id, username: user.username } : null);
+      
       if (!user || user.password !== password) {
         return res.status(401).json({ message: "Invalid credentials" });
       }
@@ -32,6 +43,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       req.session.userId = user.id;
       res.json({ user: { ...user, password: undefined } });
     } catch (error) {
+      console.error("Login error:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid request data", errors: error.errors });
+      }
       res.status(400).json({ message: "Invalid request data" });
     }
   });

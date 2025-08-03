@@ -24,15 +24,18 @@ export default function Login() {
 
   const onSubmit = async (data: LoginData) => {
     try {
-      await login.mutateAsync(data);
+      console.log("Frontend: Submitting login data:", data);
+      const result = await login.mutateAsync(data);
+      console.log("Frontend: Login successful:", result);
       toast({
         title: "Login successful",
         description: "Welcome to Zoo Management System!",
       });
     } catch (error) {
+      console.error("Frontend: Login error:", error);
       toast({
         title: "Login failed",
-        description: "Invalid username or password",
+        description: error instanceof Error ? error.message : "Invalid username or password",
         variant: "destructive",
       });
     }
