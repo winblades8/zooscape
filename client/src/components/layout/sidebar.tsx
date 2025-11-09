@@ -1,3 +1,4 @@
+
 import { Link, useLocation } from "wouter";
 import { useAuth, useLogout } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,11 @@ export default function Sidebar() {
   const logout = useLogout();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
+  // Extract user properties safely
+  const userName = user?.name || '';
+  const userInitial = userName.charAt(0) || '';
+  const userRole = user?.role || '';
+
   const handleLogout = () => {
     logout.mutate();
   };
@@ -48,8 +54,7 @@ export default function Sidebar() {
             <h1 className="ml-3 text-lg font-semibold text-gray-900">Zoo Management</h1>
           </div>
           <Avatar className="h-8 w-8">
-            <AvatarImage src={user?.profileImageUrl} alt={user?.firstName} />
-            <AvatarFallback>{user?.firstName?.charAt(0)}</AvatarFallback>
+            <AvatarFallback>{userInitial}</AvatarFallback>
           </Avatar>
         </div>
       </div>
@@ -72,19 +77,18 @@ export default function Sidebar() {
           <div className="px-4 mb-6">
             <div className="flex items-center p-3 bg-zoo-primary/10 rounded-lg">
               <Avatar className="h-10 w-10">
-                <AvatarImage src={user?.profileImageUrl} alt={user?.firstName} />
-                <AvatarFallback>{user?.firstName?.charAt(0)}</AvatarFallback>
+                <AvatarFallback>{userInitial}</AvatarFallback>
               </Avatar>
               <div className="ml-3">
                 <p className="text-sm font-medium text-gray-900">
-                  {user?.firstName} {user?.lastName}
+                  {userName}
                 </p>
-                <p className="text-xs text-gray-500 capitalize">{user?.role}</p>
+                <p className="text-xs text-gray-500 capitalize">{userRole}</p>
               </div>
             </div>
           </div>
 
-          {/* Navigation Menu */}
+          {/* Navigation Menu - FIXED: removed nested anchors */}
           <nav className="mt-5 flex-1 px-2 space-y-1">
             {navigation.map((item) => {
               const isActive = location === item.href;
@@ -95,19 +99,18 @@ export default function Sidebar() {
                   key={item.name}
                   href={item.href}
                   onClick={() => setIsMobileOpen(false)}
-                >
-                  <a className={cn(
+                  className={cn(
                     "group flex items-center px-2 py-2 text-sm font-medium rounded-md transition-colors",
                     isActive
                       ? "bg-zoo-primary text-white"
                       : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-                  )}>
-                    <Icon className={cn(
-                      "mr-3 text-sm",
-                      isActive ? "text-white" : "text-gray-400 group-hover:text-gray-500"
-                    )} />
-                    {item.name}
-                  </a>
+                  )}
+                >
+                  <Icon className={cn(
+                    "mr-3 text-sm",
+                    isActive ? "text-white" : "text-gray-400 group-hover:text-gray-500"
+                  )} />
+                  {item.name}
                 </Link>
               );
             })}

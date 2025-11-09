@@ -1,0 +1,40 @@
+[
+  {
+    "id": "b7f2b087-3743-4603-8be0-3dbdb0165cfc",
+    "userId": "mock-user-id",
+    "animal": "lion-001",
+    "date": "2025-08-22T08:49:39.785Z",
+    "checkedList": true,
+    "houseCleaned": true,
+    "beatRemarks": "",
+    "officerRemarks": "abc",
+    "vetRemarks": "",
+    "directorRemarks": "",
+    "status": "submitted",
+    "submittedAt": "2025-08-22T08:50:17.404Z",
+    "createdAt": "2025-08-22T08:49:55.995Z",
+    "updatedAt": "2025-08-22T17:30:53.964Z",
+    "disinfectionFollowed": true,
+    "pestControlFollowed": true,
+    "machineryWorking": false
+  },
+  {
+    "id": "8ebe684f-11c7-40f1-a8f8-7597b6d43cdb",
+    "userId": "mock-user-id",
+    "animal": "lion-002",
+    "date": "2025-08-22T08:54:14.882Z",
+    "checkedList": true,
+    "houseCleaned": true,
+    "beatRemarks": "aa",
+    "officerRemarks": "",
+    "vetRemarks": "",
+    "directorRemarks": "",
+    "status": "submitted",
+    "submittedAt": "2025-08-22T08:54:20.417Z",
+    "createdAt": "2025-08-22T08:54:20.417Z",
+    "updatedAt": "2025-08-22T17:32:02.648Z",
+    "wasteDisposal": true,
+    "disinfectionFollowed": true,
+    "pestControlFollowed": true
+  }
+]

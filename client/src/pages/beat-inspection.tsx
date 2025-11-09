@@ -1,79 +1,83 @@
 import { useQuery } from "@tanstack/react-query";
+import { useSearch } from "wouter";
 import Header from "@/components/layout/header";
 import BeatInspectionForm from "@/components/forms/beat-inspection-form";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle, Clock, Shield } from "lucide-react";
+import BeatInspectionSummary from "../components/forms/beat-inspection-summary";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-export default function BeatInspection() {
+export default function BeatInspectionPage() {
+  const search = useSearch();
+  const params = new URLSearchParams(search);
+  const animalParam = params.get("animal") || "";
+  const animal = animalParam.toLowerCase();
+
+  const url = animal
+    ? `/api/beat-inspections/today?animal=${animal}`
+    : `/api/beat-inspections/today`;
+
   const { data: todaysInspection } = useQuery({
-    queryKey: ["/api/beat-inspections/today"],
+    queryKey: [url, animal],
+    queryFn: async () => {
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      return res.json();
+    },
+    refetchInterval: 30000,
   });
+  const inspection =
+    todaysInspection && animal
+      ? (String(todaysInspection.animal || "").toLowerCase() === animal ? todaysInspection : null)
+      : todaysInspection;
 
-  const { data: allInspections } = useQuery({
-    queryKey: ["/api/beat-inspections"],
-  });
+  const updatedAtMs = inspection?.updatedAt
+    ? new Date(inspection.updatedAt as any).getTime()
+    : 0;
+  const TEN_MINUTES = 10 * 60 * 1000;
+  const isLocked =
+    inspection?.status === "submitted" &&
+    updatedAtMs > 0 &&
+    Date.now() - updatedAtMs < TEN_MINUTES;
+
+  if (isLocked) {
+    const unlockAt = new Date(updatedAtMs + TEN_MINUTES).toLocaleTimeString();
+    return (
+      <div className="pt-20 lg:pt-0">
+        <Header
+          title={`${animal ? animal.charAt(0).toUpperCase() + animal.slice(1) : "Animal"} Beat Inspection`}
+          subtitle="Beat In‑charge Check List"
+        />
+        <main className="px-4 sm:px-6 lg:px-8 py-8">
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle>Inspection submitted</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                Editing is locked for 10 minutes after submission. You can edit again after {unlockAt}.
+              </p>
+            </CardContent>
+          </Card>
+
+          {inspection && <BeatInspectionSummary inspection={inspection} />}
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="pt-20 lg:pt-0">
-      <Header 
-        title="Beat In-charge Inspection"
-        subtitle="Enclosure Safety and Protocol Verification"
+      <Header
+        title={`${animal ? animal.charAt(0).toUpperCase() + animal.slice(1) : "Animal"} Beat Inspection`}
+        subtitle="Beat In‑charge Check List"
       />
-      
       <main className="px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Today's Status</CardTitle>
-              {todaysInspection?.status === "submitted" ? (
-                <CheckCircle className="h-4 w-4 text-green-600" />
-              ) : (
-                <Clock className="h-4 w-4 text-yellow-600" />
-              )}
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">
-                {todaysInspection?.status === "submitted" ? "Completed" : "Pending"}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {todaysInspection ? 
-                  `Last updated ${new Date(todaysInspection.updatedAt).toLocaleTimeString()}` :
-                  "Not started yet"
-                }
-              </p>
-            </CardContent>
-          </Card>
+        {inspection && <BeatInspectionSummary inspection={inspection} />}
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">This Week</CardTitle>
-              <Shield className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">
-                {allInspections?.filter(i => i.status === "submitted").length || 0}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Completed inspections
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Safety Score</CardTitle>
-              <CheckCircle className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">98%</div>
-              <p className="text-xs text-muted-foreground">
-                Last 30 days
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-
-        <BeatInspectionForm initialData={todaysInspection} />
+        <BeatInspectionForm
+          initialData={inspection}
+          animal={animal || undefined}
+          key={`beat-${animal}-${inspection?.id || "new"}`}
+        />
       </main>
     </div>
   );

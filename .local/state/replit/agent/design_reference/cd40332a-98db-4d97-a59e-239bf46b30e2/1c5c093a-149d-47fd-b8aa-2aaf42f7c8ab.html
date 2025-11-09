@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zoo Management System - Chhatbir Zoo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'zoo-primary': '#059669',
+                        'zoo-secondary': '#0F766E',
+                        'zoo-success': '#16A34A',
+                        'zoo-warning': '#D97706',
+                        'zoo-error': '#DC2626'
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- @COMPONENT: App [main application wrapper] -->
+    <div id="app" class="flex h-screen bg-gray-50">
+        
+        <!-- Sidebar Navigation -->
+        <!-- @COMPONENT: Sidebar [navigation menu] -->
+        <div id="sidebar" class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white shadow-lg border-r border-gray-200">
+            <div class="flex flex-col flex-grow pt-5 pb-4 overflow-y-auto">
+                <!-- Logo -->
+                <div class="flex items-center flex-shrink-0 px-4 mb-8">
+                    <i class="fas fa-paw text-zoo-primary text-2xl mr-3"></i>
+                    <h1 class="text-xl font-bold text-gray-900">Zoo Management</h1>
+                </div>
+                
+                <!-- User Profile -->
+                <div class="px-4 mb-6">
+                    <div class="flex items-center p-3 bg-zoo-primary/10 rounded-lg">
+                        <img data-mock="true" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="User Avatar" class="w-10 h-10 rounded-full object-cover">
+                        <div class="ml-3">
+                            <p class="text-sm font-medium text-gray-900" data-bind="user.name">Anmol Singh</p>
+                            <p class="text-xs text-gray-500">Caretaker</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Menu -->
+                <nav class="mt-5 flex-1 px-2 space-y-1">
+                    <a href="#" class="nav-item active bg-zoo-primary text-white group flex items-center px-2 py-2 text-sm font-medium rounded-md">
+                        <i class="fas fa-tachometer-alt text-white mr-3 text-sm"></i>
+                        Dashboard
+                    </a>
+                    <a href="#" class="nav-item text-gray-600 hover:bg-gray-50 hover:text-gray-900 group flex items-center px-2 py-2 text-sm font-medium rounded-md">
+                        <i class="fas fa-clipboard-list text-gray-400 group-hover:text-gray-500 mr-3 text-sm"></i>
+                        Daily Checklist
+                    </a>
+                    <a href="#" class="nav-item text-gray-600 hover:bg-gray-50 hover:text-gray-900 group flex items-center px-2 py-2 text-sm font-medium rounded-md">
+                        <i class="fas fa-search text-gray-400 group-hover:text-gray-500 mr-3 text-sm"></i>
+                        Beat Inspection
+                    </a>
+                    <a href="#" class="nav-item text-gray-600 hover:bg-gray-50 hover:text-gray-900 group flex items-center px-2 py-2 text-sm font-medium rounded-md">
+                        <i class="fas fa-chart-bar text-gray-400 group-hover:text-gray-500 mr-3 text-sm"></i>
+                        Reports
+                    </a>
+                    <a href="#" class="nav-item text-gray-600 hover:bg-gray-50 hover:text-gray-900 group flex items-center px-2 py-2 text-sm font-medium rounded-md">
+                        <i class="fas fa-cog text-gray-400 group-hover:text-gray-500 mr-3 text-sm"></i>
+                        Settings
+                    </a>
+                </nav>
+
+                <!-- Logout -->
+                <div class="flex-shrink-0 px-2">
+                    <a href="#" class="group flex items-center px-2 py-2 text-sm font-medium rounded-md text-gray-600 hover:bg-red-50 hover:text-red-600">
+                        <i class="fas fa-sign-out-alt text-gray-400 group-hover:text-red-500 mr-3 text-sm"></i>
+                        Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- Mobile menu button -->
+        <div class="lg:hidden fixed top-0 left-0 right-0 z-50 bg-white shadow-sm border-b border-gray-200">
+            <div class="flex items-center justify-between p-4">
+                <div class="flex items-center">
+                    <button id="mobile-menu-toggle" class="text-gray-600 hover:text-gray-900">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h1 class="ml-3 text-lg font-semibold text-gray-900">Zoo Management</h1>
+                </div>
+                <div class="flex items-center">
+                    <img data-mock="true" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="User Avatar" class="w-8 h-8 rounded-full object-cover">
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <!-- @COMPONENT: MainContent [primary content area] -->
+        <div class="flex-1 lg:pl-64">
+            <div class="pt-20 lg:pt-0">
+                <!-- Header -->
+                <header class="bg-white shadow-sm border-b border-gray-200">
+                    <div class="px-4 sm:px-6 lg:px-8">
+                        <div class="flex justify-between items-center py-6">
+                            <div>
+                                <h1 class="text-2xl font-bold text-gray-900">Daily Operations Dashboard</h1>
+                                <p class="mt-1 text-sm text-gray-500">Range No. 2, Chhatbir Zoo</p>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                    <i class="fas fa-circle text-green-400 mr-1 text-xs"></i>
+                                    Online
+                                </span>
+                                <span class="text-sm text-gray-500" data-bind="currentDate">March 15, 2024</span>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Main Dashboard Content -->
+                <main class="px-4 sm:px-6 lg:px-8 py-8">
+                    
+                    <!-- Quick Stats -->
+                    <!-- @COMPONENT: StatsCards [dashboard statistics] -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-check text-green-600"></i>
+                                    </div>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-500">Completed Tasks</p>
+                                    <p class="text-2xl font-semibold text-gray-900" data-bind="stats.completed">12</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="w-8 h-8 bg-yellow-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-clock text-yellow-600"></i>
+                                    </div>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-500">Pending Tasks</p>
+                                    <p class="text-2xl font-semibold text-gray-900" data-bind="stats.pending">5</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-paw text-blue-600"></i>
+                                    </div>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-500">Animals Monitored</p>
+                                    <p class="text-2xl font-semibold text-gray-900" data-bind="stats.animals">28</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-exclamation-triangle text-red-600"></i>
+                                    </div>
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-sm font-medium text-gray-500">Alerts</p>
+                                    <p class="text-2xl font-semibold text-gray-900" data-bind="stats.alerts">2</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: StatsCards -->
+
+                    <!-- Action Cards -->
+                    <!-- @COMPONENT: ActionCards [primary action buttons] -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                        <!-- Daily Checklist Card -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                            <div class="p-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold text-gray-900">Daily Checklist</h3>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                        In Progress
+                                    </span>
+                                </div>
+                                <p class="text-gray-600 text-sm mb-6">Complete your daily animal care and monitoring tasks</p>
+                                
+                                <!-- Progress Bar -->
+                                <div class="mb-4">
+                                    <div class="flex justify-between text-sm text-gray-600 mb-1">
+                                        <span>Progress</span>
+                                        <span data-bind="checklist.progress">70%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-zoo-primary h-2 rounded-full" style="width: 70%"></div>
+                                    </div>
+                                </div>
+                                
+                                <button data-event="click:openDailyChecklist" class="w-full bg-zoo-primary text-white px-4 py-3 rounded-lg font-medium hover:bg-zoo-primary/90 transition-colors">
+                                    <i class="fas fa-clipboard-list mr-2"></i>
+                                    Continue Checklist
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Beat Inspection Card -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                            <div class="p-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold text-gray-900">Beat Inspection</h3>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        Available
+                                    </span>
+                                </div>
+                                <p class="text-gray-600 text-sm mb-6">Inspect and verify enclosure conditions and protocols</p>
+                                
+                                <!-- Quick Stats -->
+                                <div class="grid grid-cols-2 gap-4 mb-4">
+                                    <div class="text-center">
+                                        <p class="text-2xl font-semibold text-gray-900" data-bind="inspection.completed">8</p>
+                                        <p class="text-xs text-gray-500">Completed</p>
+                                    </div>
+                                    <div class="text-center">
+                                        <p class="text-2xl font-semibold text-gray-900" data-bind="inspection.remaining">4</p>
+                                        <p class="text-xs text-gray-500">Remaining</p>
+                                    </div>
+                                </div>
+                                
+                                <button data-event="click:openBeatInspection" class="w-full bg-zoo-secondary text-white px-4 py-3 rounded-lg font-medium hover:bg-zoo-secondary/90 transition-colors">
+                                    <i class="fas fa-search mr-2"></i>
+                                    Start Inspection
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: ActionCards -->
+
+                    <!-- Recent Activity & Alerts -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        
+                        <!-- Recent Activity -->
+                        <!-- @COMPONENT: RecentActivity [activity feed] -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                            <div class="p-6">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h3>
+                                <div class="space-y-4">
+                                    <!-- @MAP: activities.map(activity => ( -->
+                                    <div class="flex items-start space-x-3">
+                                        <div class="flex-shrink-0">
+                                            <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                                                <i class="fas fa-check text-green-600 text-sm"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-medium text-gray-900" data-mock="true">Feeding completed for Lion enclosure</p>
+                                            <p class="text-sm text-gray-500" data-mock="true">2 hours ago</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-start space-x-3">
+                                        <div class="flex-shrink-0">
+                                            <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                                <i class="fas fa-notes-medical text-blue-600 text-sm"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-medium text-gray-900" data-mock="true">Health check recorded for Elephant</p>
+                                            <p class="text-sm text-gray-500" data-mock="true">3 hours ago</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-start space-x-3">
+                                        <div class="flex-shrink-0">
+                                            <div class="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center">
+                                                <i class="fas fa-clipboard text-yellow-600 text-sm"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-medium text-gray-900" data-mock="true">Beat inspection started</p>
+                                            <p class="text-sm text-gray-500" data-mock="true">4 hours ago</p>
+                                        </div>
+                                    </div>
+                                    <!-- @END_MAP )) -->
+                                </div>
+                                
+                                <button class="w-full mt-4 text-zoo-primary hover:text-zoo-primary/80 text-sm font-medium">
+                                    View All Activity
+                                </button>
+                            </div>
+                        </div>
+                        <!-- @END_COMPONENT: RecentActivity -->
+
+                        <!-- Alerts & Notifications -->
+                        <!-- @COMPONENT: AlertsPanel [notifications] -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                            <div class="p-6">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4">Alerts & Notifications</h3>
+                                <div class="space-y-4">
+                                    <!-- @MAP: alerts.map(alert => ( -->
+                                    <div class="flex items-start space-x-3 p-3 bg-red-50 rounded-lg border border-red-200">
+                                        <div class="flex-shrink-0">
+                                            <i class="fas fa-exclamation-triangle text-red-600"></i>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-medium text-red-900" data-mock="true">Tiger enclosure water level low</p>
+                                            <p class="text-sm text-red-700" data-mock="true">Requires immediate attention</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-start space-x-3 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+                                        <div class="flex-shrink-0">
+                                            <i class="fas fa-clock text-yellow-600"></i>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-medium text-yellow-900" data-mock="true">Medication due for Giraffe</p>
+                                            <p class="text-sm text-yellow-700" data-mock="true">Schedule for today 4:00 PM</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                                        <div class="flex-shrink-0">
+                                            <i class="fas fa-info-circle text-blue-600"></i>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-medium text-blue-900" data-mock="true">New breeding observation protocol</p>
+                                            <p class="text-sm text-blue-700" data-mock="true">Updated guidelines available</p>
+                                        </div>
+                                    </div>
+                                    <!-- @END_MAP )) -->
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_COMPONENT: AlertsPanel -->
+                    </div>
+                </main>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: MainContent -->
+    </div>
+
+    <!-- Daily Checklist Modal -->
+    <!-- @COMPONENT: DailyChecklistModal [form modal] -->
+    <div id="daily-checklist-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div class="bg-white rounded-xl shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between p-6 border-b border-gray-200">
+                    <div>
+                        <h2 class="text-xl font-semibold text-gray-900">Daily Checklist</h2>
+                        <p class="text-sm text-gray-500">Range No. 2, Chhatbir Zoo - <span data-bind="currentDate">March 15, 2024</span></p>
+                    </div>
+                    <button id="close-checklist-modal" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Content -->
+                <div class="overflow-y-auto max-h-[calc(90vh-180px)]">
+                    <form id="daily-checklist-form" class="p-6 space-y-8">
+                        
+                        <!-- Section 1: Animal Feeding -->
+                        <div class="bg-gray-50 p-6 rounded-xl">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">1. Regarding the Feed</h3>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">1.1 Have the animals eaten the entire feed?</label>
+                                        <div class="flex space-x-4">
+                                            <label class="flex items-center">
+                                                <input type="radio" name="feed_eaten" value="yes" class="mr-2">
+                                                <span class="text-sm">Yes</span>
+                                            </label>
+                                            <label class="flex items-center">
+                                                <input type="radio" name="feed_eaten" value="no" class="mr-2">
+                                                <span class="text-sm">No</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">1.2 If not, details on the animal</label>
+                                        <textarea name="feed_details" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zoo-primary" placeholder="Enter details..."></textarea>
+                                    </div>
+                                </div>
+                                
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">2.1 Have the animals drunk water?</label>
+                                        <div class="flex space-x-4">
+                                            <label class="flex items-center">
+                                                <input type="radio" name="water_drunk" value="yes" class="mr-2">
+                                                <span class="text-sm">Yes</span>
+                                            </label>
+                                            <label class="flex items-center">
+                                                <input type="radio" name="water_drunk" value="no" class="mr-2">
+                                                <span class="text-sm">No</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">2.2 If not, name and details of the animal</label>
+                                        <textarea name="water_details" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zoo-primary" placeholder="Enter details..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Health Monitoring -->
+                        <div class="bg-gray-50 p-6 rounded-xl">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">3. Stool/Zone/Vomit etc.</h3>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">3.1 Have all animals passed stool?</label>
+                                        <div class="flex space-x-4">
+                                            <label class="flex items-center">
+                                                <input type="radio" name="stool_passed" value="yes" class="mr-2">
+                                                <span class="text-sm">Yes</span>
+                                            </label>
+                                            <label class="flex items-center">
+                                                <input type="radio" name="stool_passed" value="no" class="mr-2">
+                                                <span class="text-sm">No</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">3.2 If not, name and details of the animal</label>
+                                        <textarea name="stool_details" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zoo-primary" placeholder="Enter details..."></textarea>
+                                    </div>
+                                </div>
+                                
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">3.5 Have the animals urinated?</label>
+                                        <div class="flex space-x-4">
+                                            <label class="flex items-center">
+                                                <input type="radio" name="urinated" value="yes" class="mr-2">
+                                                <span class="text-sm">Yes</span>
+                                            </label>
+                                            <label class="flex items-center">
+                                                <input type="radio" name="urinated" value="no" class="mr-2">
+                                                <span class="text-sm">No</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">3.6 If not, details of the animal or any other remarks</label>
+                                        <textarea name="urination_details" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zoo-primary" placeholder="Enter details..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: Breeding -->
+                        <div class="bg-gray-50 p-6 rounded-xl">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">4. Regarding Breeding</h3>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">4.1 Has a child been born?</label>
+                                        <div class="flex space-x-4">
+                                            <label class="flex items-center">
+                                                <input type="radio" name="child_born" value="yes" class="mr-2">
+                                                <span class="text-sm">Yes</span>
+                                            </label>
+                                            <label class="flex items-center">
+                                                <input type="radio" name="child_born" value="no" class="mr-2">
+                                                <span class="text-sm">No</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">4.2 If yes, details of the animal</label>
+                                        <textarea name="birth_details" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zoo-primary" placeholder="Enter animal details, birth time, condition..."></textarea>
+                                    </div>
+                                </div>
+                                
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">4.5 Is the female in heat?</label>
+                                        <div class="flex space-x-4">
+                                            <label class="flex items-center">
+                                                <input type="radio" name="female_heat" value="yes" class="mr-2">
+                                                <span class="text-sm">Yes</span>
+                                            </label>
+                                            <label class="flex items-center">
+                                                <input type="radio" name="female_heat" value="no" class="mr-2">
+                                                <span class="text-sm">No</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">4.6 Details if any</label>
+                                        <textarea name="heat_details" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zoo-primary" placeholder="Enter details..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 4: Death Records -->
+                        <div class="bg-gray-50 p-6 rounded-xl">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">5. Regarding Death</h3>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">5.1 Has any animal died?</label>
+                                        <div class="flex space-x-4">
+                                            <label class="flex items-center">
+                                                <input type="radio" name="animal_died" value="yes" class="mr-2">
+                                                <span class="text-sm">Yes</span>
+                                            </label>
+                                            <label class="flex items-center">
+                                                <input type="radio" name="animal_died" value="no" class="mr-2">
+                                                <span class="text-sm">No</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">5.2 If there is death, details and number of animals</label>
+                                        <textarea name="death_details" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zoo-primary" placeholder="Enter details of deceased animals..."></textarea>
+                                    </div>
+                                </div>
+                                
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">6.1 Is the animal sick, injured or lethargic?</label>
+                                        <div class="flex space-x-4">
+                                            <label class="flex items-center">
+                                                <input type="radio" name="animal_sick" value="yes" class="mr-2">
+                                                <span class="text-sm">Yes</span>
+                                            </label>
+                                            <label class="flex items-center">
+                                                <input type="radio" name="animal_sick" value="no" class="mr-2">
+                                                <span class="text-sm">No</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">6.2 Details if any</label>
+                                        <textarea name="sickness_details" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zoo-primary" placeholder="Enter health concerns..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 5: Behavior & Medication -->
+                        <div class="bg-gray-50 p-6 rounded-xl">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">6. Animal Behavior & Medication</h3>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">6.3 Is the animal behaving strangely?</label>
+                                    <div class="flex space-x-4">
+                                        <label class="flex items-center">
+                                            <input type="radio" name="strange_behavior" value="yes" class="mr-2">
+                                            <span class="text-sm">Yes</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="radio" name="strange_behavior" value="no" class="mr-2">
+                                            <span class="text-sm">No</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">6.4 If yes then details</label>
+                                    <textarea name="behavior_details" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zoo-primary" placeholder="Describe unusual behavior..."></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">6.5 Any other remarks regarding medication given to the animal</label>
+                                    <textarea name="medication_remarks" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zoo-primary" placeholder="Enter medication details and observations..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 6: Duty Remarks -->
+                        <div class="bg-gray-50 p-6 rounded-xl">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">7. Regarding Duty</h3>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">7.1 If the keeper has a rest tomorrow, are there any necessary instructions for the reliever?</label>
+                                <textarea name="duty_instructions" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zoo-primary" placeholder="Enter instructions for relief keeper..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Digital Signature -->
+                        <div class="bg-white p-6 rounded-xl border border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Digital Signature</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Keeper Name</label>
+                                    <input type="text" name="keeper_name" value="Anmol Singh" readonly class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Date & Time</label>
+                                    <input type="text" name="submission_time" value="March 15, 2024 - 14:30" readonly class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50">
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="flex items-center justify-between p-6 border-t border-gray-200 bg-gray-50">
+                    <button type="button" id="save-draft" class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 font-medium">
+                        <i class="fas fa-save mr-2"></i>
+                        Save Draft
+                    </button>
+                    <div class="flex space-x-3">
+                        <button type="button" id="cancel-checklist" class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 font-medium">
+                            Cancel
+                        </button>
+                        <button type="submit" form="daily-checklist-form" class="px-6 py-2 bg-zoo-primary text-white rounded-md hover:bg-zoo-primary/90 font-medium">
+                            <i class="fas fa-check mr-2"></i>
+                            Submit Checklist
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: DailyChecklistModal -->
+
+    <!-- Beat Inspection Modal -->
+    <!-- @COMPONENT: BeatInspectionModal [inspection form] -->
+    <div id="beat-inspection-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div class="bg-white rounded-xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-hidden">
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between p-6 border-b border-gray-200">
+                    <div>
+                        <h2 class="text-xl font-semibold text-gray-900">Beat In-charge Check List</h2>
+                        <p class="text-sm text-gray-500">Range No. 2, Chhatbir Zoo</p>
+                    </div>
+                    <button id="close-inspection-modal" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Content -->
+                <div class="overflow-y-auto max-h-[calc(90vh-180px)]">
+                    <form id="beat-inspection-form" class="p-6 space-y-6">
+                        
+                        <!-- Inspection Questions -->
+                        <div class="space-y-6">
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                <span class="font-medium text-gray-900">1. Have you checked the completed list of zoo keepers?</span>
+                                <div class="flex space-x-4">
+                                    <label class="flex items-center">
+                                        <input type="radio" name="checked_list" value="yes" class="mr-2">
+                                        <span class="text-sm">Yes</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="radio" name="checked_list" value="no" class="mr-2">
+                                        <span class="text-sm">No</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                <span class="font-medium text-gray-900">2. Has the house enclosure been cleaned thoroughly?</span>
+                                <div class="flex space-x-4">
+                                    <label class="flex items-center">
+                                        <input type="radio" name="house_cleaned" value="yes" class="mr-2">
+                                        <span class="text-sm">Yes</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="radio" name="house_cleaned" value="no" class="mr-2">
+                                        <span class="text-sm">No</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                <span class="font-medium text-gray-900">3. Are solid waste disposal protocols followed?</span>
+                                <div class="flex space-x-4">
+                                    <label class="flex items-center">
+                                        <input type="radio" name="waste_disposal" value="yes" class="mr-2">
+                                        <span class="text-sm">Yes</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="radio" name="waste_disposal" value="no" class="mr-2">
+                                        <span class="text-sm">No</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                <span class="font-medium text-gray-900">4. Is the footbath maintained?</span>
+                                <div class="flex space-x-4">
+                                    <label class="flex items-center">
+                                        <input type="radio" name="footbath" value="yes" class="mr-2">
+                                        <span class="text-sm">Yes</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="radio" name="footbath" value="no" class="mr-2">
+                                        <span class="text-sm">No</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                <span class="font-medium text-gray-900">5. Has the disinfection protocol been followed?</span>
+                                <div class="flex space-x-4">
+                                    <label class="flex items-center">
+                                        <input type="radio" name="disinfection" value="yes" class="mr-2">
+                                        <span class="text-sm">Yes</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="radio" name="disinfection" value="no" class="mr-2">
+                                        <span class="text-sm">No</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                <span class="font-medium text-gray-900">6. Are rodent/insect control protocols being followed?</span>
+                                <div class="flex space-x-4">
+                                    <label class="flex items-center">
+                                        <input type="radio" name="pest_control" value="yes" class="mr-2">
+                                        <span class="text-sm">Yes</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="radio" name="pest_control" value="no" class="mr-2">
+                                        <span class="text-sm">No</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-gray-50 rounded-lg">
+                                <span class="font-medium text-gray-900 block mb-3">The machinery/equipment of 7 houses is working properly.</span>
+                                <div class="flex space-x-4">
+                                    <label class="flex items-center">
+                                        <input type="radio" name="machinery_working" value="yes" class="mr-2">
+                                        <span class="text-sm">Yes</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="radio" name="machinery_working" value="no" class="mr-2">
+                                        <span class="text-sm">No</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Remarks Sections -->
+                        <div class="space-y-4">
+                            <div class="border border-gray-200 p-4 rounded-lg">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Remarks - Beat in charge</label>
+                                <textarea name="beat_remarks" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zoo-secondary" placeholder="Enter your remarks..."></textarea>
+                            </div>
+
+                            <div class="border border-gray-200 p-4 rounded-lg">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Remarks - Biologist/Block Officer/Range Officer</label>
+                                <textarea name="officer_remarks" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zoo-secondary" placeholder="Officer remarks..."></textarea>
+                            </div>
+
+                            <div class="border border-gray-200 p-4 rounded-lg">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Remarks - Veterinary Officer</label>
+                                <textarea name="vet_remarks" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zoo-secondary" placeholder="Veterinary officer remarks..."></textarea>
+                            </div>
+
+                            <div class="border border-gray-200 p-4 rounded-lg">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Remarks - Deputy Director</label>
+                                <textarea name="director_remarks" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zoo-secondary" placeholder="Deputy director remarks..."></textarea>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="flex items-center justify-between p-6 border-t border-gray-200 bg-gray-50">
+                    <button type="button" class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 font-medium">
+                        <i class="fas fa-save mr-2"></i>
+                        Save Draft
+                    </button>
+                    <div class="flex space-x-3">
+                        <button type="button" id="cancel-inspection" class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 font-medium">
+                            Cancel
+                        </button>
+                        <button type="submit" form="beat-inspection-form" class="px-6 py-2 bg-zoo-secondary text-white rounded-md hover:bg-zoo-secondary/90 font-medium">
+                            <i class="fas fa-check mr-2"></i>
+                            Submit Inspection
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: BeatInspectionModal -->
+
+    <!-- User Profile Switcher Modal -->
+    <!-- @COMPONENT: ProfileSwitcherModal [user switching] -->
+    <div id="profile-switcher-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div class="bg-white rounded-xl shadow-xl max-w-md w-full">
+                <div class="p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Switch User Profile</h3>
+                    
+                    <div class="space-y-3">
+                        <button class="w-full flex items-center p-4 bg-zoo-primary/10 border border-zoo-primary/20 rounded-lg hover:bg-zoo-primary/20 transition-colors">
+                            <img data-mock="true" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Anmol Singh" class="w-12 h-12 rounded-full object-cover">
+                            <div class="ml-4 text-left">
+                                <p class="font-medium text-gray-900">Anmol Singh</p>
+                                <p class="text-sm text-gray-500">Caretaker - Currently Active</p>
+                            </div>
+                            <i class="fas fa-check text-zoo-primary ml-auto"></i>
+                        </button>
+                        
+                        <button class="w-full flex items-center p-4 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 transition-colors">
+                            <img data-mock="true" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Swastik Kumar" class="w-12 h-12 rounded-full object-cover">
+                            <div class="ml-4 text-left">
+                                <p class="font-medium text-gray-900">Swastik Kumar</p>
+                                <p class="text-sm text-gray-500">Caretaker</p>
+                            </div>
+                        </button>
+                    </div>
+                    
+                    <div class="mt-6 flex justify-end space-x-3">
+                        <button id="close-profile-modal" class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 font-medium">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: ProfileSwitcherModal -->
+    <!-- @END_COMPONENT: App -->
+
+    <script>
+        // TODO: Implement React components, state management, and API integration
+        
+        (function() {
+            // Modal Management
+            const dailyChecklistModal = document.getElementById('daily-checklist-modal');
+            const beatInspectionModal = document.getElementById('beat-inspection-modal');
+            const profileSwitcherModal = document.getElementById('profile-switcher-modal');
+            const sidebar = document.getElementById('sidebar');
+            const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+
+            // Navigation Event Handlers
+            document.querySelectorAll('[data-event="click:openDailyChecklist"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    dailyChecklistModal.classList.remove('hidden');
+                    document.body.style.overflow = 'hidden';
+                });
+            });
+
+            document.querySelectorAll('[data-event="click:openBeatInspection"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    beatInspectionModal.classList.remove('hidden');
+                    document.body.style.overflow = 'hidden';
+                });
+            });
+
+            // Modal Close Handlers
+            document.getElementById('close-checklist-modal').addEventListener('click', () => {
+                dailyChecklistModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            });
+
+            document.getElementById('close-inspection-modal').addEventListener('click', () => {
+                beatInspectionModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            });
+
+            document.getElementById('close-profile-modal').addEventListener('click', () => {
+                profileSwitcherModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            });
+
+            // Cancel buttons
+            document.getElementById('cancel-checklist').addEventListener('click', () => {
+                dailyChecklistModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            });
+
+            document.getElementById('cancel-inspection').addEventListener('click', () => {
+                beatInspectionModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            });
+
+            // Mobile menu toggle
+            if (mobileMenuToggle) {
+                mobileMenuToggle.addEventListener('click', () => {
+                    sidebar.classList.toggle('hidden');
+                    sidebar.classList.toggle('fixed');
+                    sidebar.classList.toggle('inset-0');
+                    sidebar.classList.toggle('z-50');
+                });
+            }
+
+            // Form Submission Handlers
+            document.getElementById('daily-checklist-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                // TODO: Implement form validation and submission
+                alert('Daily checklist submitted successfully!');
+                dailyChecklistModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            });
+
+            document.getElementById('beat-inspection-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                // TODO: Implement form validation and submission
+                alert('Beat inspection submitted successfully!');
+                beatInspectionModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            });
+
+            // Save Draft Handlers
+            document.getElementById('save-draft').addEventListener('click', () => {
+                // TODO: Implement draft saving functionality
+                alert('Draft saved successfully!');
+            });
+
+            // Navigation Active State Management
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    document.querySelectorAll('.nav-item').forEach(nav => {
+                        nav.classList.remove('active', 'bg-zoo-primary', 'text-white');
+                        nav.classList.add('text-gray-600');
+                    });
+                    item.classList.add('active', 'bg-zoo-primary', 'text-white');
+                    item.classList.remove('text-gray-600');
+                });
+            });
+
+            // Profile Image Click Handler
+            document.querySelectorAll('img[alt="User Avatar"]').forEach(img => {
+                img.addEventListener('click', () => {
+                    profileSwitcherModal.classList.remove('hidden');
+                    document.body.style.overflow = 'hidden';
+                });
+            });
+
+            // Close modals when clicking outside
+            [dailyChecklistModal, beatInspectionModal, profileSwitcherModal].forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.add('hidden');
+                        document.body.style.overflow = 'auto';
+                    }
+                });
+            });
+
+            // Initialize current date/time
+            const currentDate = new Date().toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            document.querySelectorAll('[data-bind="currentDate"]').forEach(el => {
+                el.textContent = currentDate;
+            });
+
+            // Responsive sidebar handling
+            function handleResize() {
+                if (window.innerWidth >= 1024) {
+                    sidebar.classList.remove('hidden', 'fixed', 'inset-0', 'z-50');
+                } else {
+                    sidebar.classList.add('hidden');
+                }
+            }
+
+            window.addEventListener('resize', handleResize);
+            handleResize();
+        })();
+    </script>
+</body>
+</html>

@@ -18,7 +18,7 @@ export const dailyChecklists = pgTable("daily_checklists", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id),
   date: timestamp("date").notNull(),
-  
+  // animal: varchar("animal"),
   // Animal-specific tasks (JSON format for flexibility)
   animalTasks: jsonb("animal_tasks"), // { "Lion": { "feedEaten": true, ... }, "Tiger": {...}, "Giraffe": {...} }
   
@@ -99,14 +99,53 @@ export const insertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
 });
 
-export const insertDailyChecklistSchema = createInsertSchema(dailyChecklists).omit({
+// export const insertDailyChecklistSchema = createInsertSchema(dailyChecklists, {
+//   date: z.coerce.date(),
+// }).omit({
+//   id: true,
+//   createdAt: true,
+//   updatedAt: true,
+//   submittedAt: true,
+// });
+// export const insertBeatInspectionSchema = createInsertSchema(beatInspections, {
+//   date: z.coerce.date(),
+// }).omit({
+//   id: true,
+//   createdAt: true,
+//   updatedAt: true,
+//   submittedAt: true,
+// });
+
+// Daily Checklist: coerce date and boolean-like inputs
+export const insertDailyChecklistSchema = createInsertSchema(dailyChecklists, {
+  date: z.coerce.date(),
+  feedEaten: z.coerce.boolean().optional().nullable(),
+  waterDrunk: z.coerce.boolean().optional().nullable(),
+  stoolPassed: z.coerce.boolean().optional().nullable(),
+  urinated: z.coerce.boolean().optional().nullable(),
+  childBorn: z.coerce.boolean().optional().nullable(),
+  femaleInHeat: z.coerce.boolean().optional().nullable(),
+  animalDied: z.coerce.boolean().optional().nullable(),
+  animalSick: z.coerce.boolean().optional().nullable(),
+  strangeBehavior: z.coerce.boolean().optional().nullable(),
+}).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
   submittedAt: true,
 });
 
-export const insertBeatInspectionSchema = createInsertSchema(beatInspections).omit({
+// Beat Inspection: coerce date and booleans
+export const insertBeatInspectionSchema = createInsertSchema(beatInspections, {
+  date: z.coerce.date(),
+  checkedList: z.coerce.boolean().optional().nullable(),
+  houseCleaned: z.coerce.boolean().optional().nullable(),
+  wasteDisposal: z.coerce.boolean().optional().nullable(),
+  footbathMaintained: z.coerce.boolean().optional().nullable(),
+  disinfectionFollowed: z.coerce.boolean().optional().nullable(),
+  pestControlFollowed: z.coerce.boolean().optional().nullable(),
+  machineryWorking: z.coerce.boolean().optional().nullable(),
+}).omit({
   id: true,
   createdAt: true,
   updatedAt: true,

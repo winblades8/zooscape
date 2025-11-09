@@ -1,8 +1,9 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { insertDailyChecklistSchema, type DailyChecklist, type InsertDailyChecklist } from "@shared/schema";
-import { apiRequest } from "@/lib/queryClient";
+import { useEffect } from "react"; // ADD THIS IMPORT
+import { insertDailyChecklistSchema, type DailyChecklist, } from "@shared/schema";
+//import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,15 +12,35 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Save, Send } from "lucide-react";
+import { z } from "zod";
+import React from "react";
+
+const formSchema = insertDailyChecklistSchema.extend({
+  id: z.string().optional(),
+  animal: z.string().optional(),
+  feedDetails: z.string().optional(),
+  waterDetails: z.string().optional(),
+  stoolDetails: z.string().optional(),
+  urinationDetails: z.string().optional(),
+  birthDetails: z.string().optional(),
+  heatDetails: z.string().optional(),
+  deathDetails: z.string().optional(),
+  sicknessDetails: z.string().optional(),
+  behaviorDetails: z.string().optional(),
+  medicationRemarks: z.string().optional(),
+});
+type FormValues = z.infer<typeof formSchema>;
 
 interface DailyChecklistFormProps {
   initialData?: DailyChecklist | null;
+  animal?: string|null; 
 }
-
-export default function DailyChecklistForm({ initialData }: DailyChecklistFormProps) {
+export default function DailyChecklistForm({ initialData, animal }: DailyChecklistFormProps) {
   const { toast } = useToast();
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const safeUser = (user as any) || {};
+  const safeAnimal = (animal ?? undefined);
 
   const {
     register,
@@ -27,45 +48,128 @@ export default function DailyChecklistForm({ initialData }: DailyChecklistFormPr
     setValue,
     watch,
     formState: { errors },
-  } = useForm<InsertDailyChecklist>({
-    resolver: zodResolver(insertDailyChecklistSchema.partial()),
+    reset // ADD THIS
+  } = useForm<FormValues>({
+    resolver: zodResolver(formSchema.partial()),
     defaultValues: {
-      userId: user?.id,
+      userId: safeUser?.id,
       date: new Date(),
       status: "draft",
-      ...initialData,
+      animal: safeAnimal,
+      ...(initialData ? { id: initialData.id, dutyInstructions: (initialData as any).dutyInstructions } : {}),
     },
   });
 
-  const saveMutation = useMutation({
-    mutationFn: async (data: InsertDailyChecklist) => {
-      if (initialData?.id) {
-        const response = await apiRequest("PUT", `/api/daily-checklists/${initialData.id}`, data);
-        return response.json();
-      } else {
-        const response = await apiRequest("POST", "/api/daily-checklists", data);
-        return response.json();
-      }
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/daily-checklists"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/dashboard/stats"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/activities"] });
-      toast({
-        title: "Success",
-        description: "Daily checklist saved successfully",
+  useEffect(() => {
+ if (initialData) {
+      const tasksMap = (initialData.animalTasks as Record<string, any> | null) || {};
+      const animalSpecificData = safeAnimal ? (tasksMap[safeAnimal] || {}) : {};
+      reset({
+        userId: safeUser.id,
+        date: new Date(),
+        status: initialData.status,
+        feedEaten: animalSpecificData.feedEaten,
+        waterDrunk: animalSpecificData.waterDrunk,
+        stoolPassed: animalSpecificData.stoolPassed,
+        urinated: animalSpecificData.urinated,
+        childBorn: animalSpecificData.childBorn,
+        femaleInHeat: animalSpecificData.femaleInHeat,
+        animalDied: animalSpecificData.animalDied,
+        animalSick: animalSpecificData.animalSick,
+        strangeBehavior: animalSpecificData.strangeBehavior,
+        feedDetails: (initialData as any).feedDetails,
+        waterDetails: (initialData as any).waterDetails,
+        stoolDetails: (initialData as any).stoolDetails,
+        urinationDetails: (initialData as any).urinationDetails,
+        birthDetails: (initialData as any).birthDetails,
+        heatDetails: (initialData as any).heatDetails,
+        deathDetails: (initialData as any).deathDetails,
+        sicknessDetails: (initialData as any).sicknessDetails,
+        behaviorDetails: (initialData as any).behaviorDetails,
+        medicationRemarks: (initialData as any).medicationRemarks,
+        id: initialData.id,
+        animal: safeAnimal,
       });
-    },
-    onError: (error) => {
-      toast({
-        title: "Error",
-        description: "Failed to save checklist",
-        variant: "destructive",
-      });
-    },
-  });
+    } else {
+      reset({ userId: safeUser.id, date: new Date(), status: "draft", animal: safeAnimal });
+    }
+  }, [initialData, reset, safeUser.id, safeAnimal]);
+// Replace the saveMutation with this improved version:
+const saveMutation = useMutation({
+  mutationFn: async (data: FormValues) => {
+    // Assumes `user`, `animal`, `initialData` are already in scope in this file
+    const safeUser = user ?? { id: "mock-user-id" as string };
+    const safeAnimal = animal ?? undefined;
 
-  const onSubmit = (data: InsertDailyChecklist, status: "draft" | "submitted") => {
+    const animalTasks =
+      safeAnimal
+        ? {
+            [safeAnimal]: {
+              feedEaten: data.feedEaten === true,
+              waterDrunk: data.waterDrunk === true,
+              stoolPassed: data.stoolPassed === true,
+              urinated: data.urinated === true,
+              childBorn: data.childBorn === true,
+              femaleInHeat: data.femaleInHeat === true,
+              animalDied: data.animalDied === true,
+              animalSick: data.animalSick === true,
+              strangeBehavior: data.strangeBehavior === true,
+            },
+          }
+        : {};
+
+    // Mirror to top-level flags so progress UI updates correctly
+    const selected = safeAnimal ? animalTasks[safeAnimal] : undefined;
+
+    const payload = {
+      userId: safeUser.id,
+      status: data.status,
+      dutyInstructions: data.dutyInstructions || "",
+      animalTasks,
+
+      // top-level summary flags
+      feedEaten: selected?.feedEaten ?? data.feedEaten ?? null,
+      waterDrunk: selected?.waterDrunk ?? data.waterDrunk ?? null,
+      stoolPassed: selected?.stoolPassed ?? data.stoolPassed ?? null,
+      urinated: selected?.urinated ?? data.urinated ?? null,
+      childBorn: selected?.childBorn ?? data.childBorn ?? null,
+      femaleInHeat: selected?.femaleInHeat ?? data.femaleInHeat ?? null,
+      animalDied: selected?.animalDied ?? data.animalDied ?? null,
+      animalSick: selected?.animalSick ?? data.animalSick ?? null,
+      strangeBehavior: selected?.strangeBehavior ?? data.strangeBehavior ?? null,
+    };
+
+    const url = initialData?.id
+      ? `/api/daily-checklists/${initialData.id}`
+      : `/api/daily-checklists`;
+    const method = initialData?.id ? "PUT" : "POST";
+
+    const res = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) throw new Error((await res.text()) || "Failed to save checklist");
+    return res.json();
+  },
+  onSuccess: (saved) => {
+    // keep cache in sync so UI updates immediately
+    queryClient.setQueryData(["/api/daily-checklists/today", animal], saved);
+    queryClient.invalidateQueries({ queryKey: ["/api/daily-checklists"] });
+    toast({ title: "Success", description: "Daily checklist saved" });
+  },
+  onError: (err: any) => {
+    console.error("Mutation error:", err);
+    toast({
+      title: "Error",
+      description: "Failed to save checklist. Please try again.",
+      variant: "destructive",
+    });
+  },
+});
+
+  const onSubmit = (data: FormValues, status: "draft" | "submitted") => {
     saveMutation.mutate({ ...data, status });
   };
 
@@ -478,39 +582,37 @@ export default function DailyChecklistForm({ initialData }: DailyChecklistFormPr
       </Card>
 
       {/* Digital Signature */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg font-semibold text-gray-900">
-            Digital Signature
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <Label className="text-sm font-medium text-gray-700 mb-2 block">
-                Keeper Name
-              </Label>
-              <input
-                type="text"
-                value={`${user?.firstName} ${user?.lastName}`}
-                readOnly
-                className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50"
-              />
-            </div>
-            <div>
-              <Label className="text-sm font-medium text-gray-700 mb-2 block">
-                Date & Time
-              </Label>
-              <input
-                type="text"
-                value={`${new Date().toLocaleDateString()} - ${new Date().toLocaleTimeString()}`}
-                readOnly
-                className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50"
-              />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+ <Card className="border-2 border-emerald-700 bg-emerald-100">
+  <CardHeader>
+    <CardTitle className="text-lg font-semibold text-gray-900">
+      Signature
+    </CardTitle>
+  </CardHeader>
+  <CardContent>
+    <div className="space-y-3">
+      <Label htmlFor="keeper-name" className="text-sm font-medium text-gray-900">
+        Please enter Keeper Name <span className="text-red-600">*</span>
+      </Label>
+      <input
+        id="keeper-name"
+        type="text"
+        placeholder="Enter your name"
+        className="w-full px-3 py-2 rounded-md border border-emerald-700 bg-white
+                   focus:outline-none focus:ring-2 focus:ring-emerald-700"
+        required
+        defaultValue={
+          typeof window !== "undefined" ? localStorage.getItem("daily:keeperName") ?? "" : ""
+        }
+        onChange={(e) => {
+          localStorage.setItem("daily:keeperName", e.target.value);
+        }}
+      />
+      <div className="text-xs text-gray-700">
+        Date & Time: {new Date().toLocaleDateString()} - {new Date().toLocaleTimeString()}
+      </div>
+    </div>
+  </CardContent>
+</Card>
 
       {/* Form Actions */}
       <div className="flex items-center justify-between p-6 border-t border-gray-200 bg-gray-50 rounded-lg">
